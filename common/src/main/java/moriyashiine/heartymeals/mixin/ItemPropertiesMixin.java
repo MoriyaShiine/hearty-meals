@@ -30,7 +30,7 @@ public class ItemPropertiesMixin {
 	@SuppressWarnings("ConstantValue")
 	@ModifyVariable(method = "food(Lnet/minecraft/world/food/FoodProperties;Lnet/minecraft/world/item/component/Consumable;)Lnet/minecraft/world/item/Item$Properties;", at = @At("HEAD"), argsOnly = true)
 	private Consumable heartymeals$fasterFluidConsumption(Consumable consumable, FoodProperties foodProperties) {
-		if (HeartyMealsConfig.fasterFluidConsumption && ((StewHolder) (Object) foodProperties).heartymeals$isStew()) {
+		if (HeartyMealsConfig.fasterFluidConsumption && foodProperties != null && ((StewHolder) (Object) foodProperties).heartymeals$isStew()) {
 			return new Consumable(consumable.consumeSeconds() / 2, consumable.animation(), consumable.sound(), consumable.hasConsumeParticles(), consumable.onConsumeEffects());
 		}
 		return consumable;
