@@ -34,6 +34,6 @@ public class HeartyMealsConfig extends MidnightConfig {
 
 	static {
 		// need to do this before mod init since I mixin into certain things before then
-		MidnightConfig.init(HeartyMeals.MOD_ID, HeartyMealsConfig.class);
+		MidnightConfig.register(HeartyMeals.MOD_ID, HeartyMealsConfig.class);
 	}
 }
