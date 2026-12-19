@@ -42,7 +42,7 @@ public abstract class FoodDataMixin {
 		}
 	}
 
-	@ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isHurt()Z"))
+	@ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;canHealNaturally()Z"))
 	private boolean heartymeals$preventNaturalHealing(boolean original) {
 		return false;
 	}

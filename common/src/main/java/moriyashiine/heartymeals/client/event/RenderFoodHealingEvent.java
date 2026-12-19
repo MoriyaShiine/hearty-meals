@@ -11,9 +11,9 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -46,7 +46,6 @@ public class RenderFoodHealingEvent {
 		public static Identifier fullTexture = null, halfTexture = null;
 		public static Hud.HeartType heartType;
 		public static int[] xPoses = null, yPoses = null;
-		public static int color = -1;
 
 		public static void displayHealthGained(Minecraft client, GuiGraphicsExtractor graphics, Player player, float maxHealth) {
 			if (HeartyMealsConfig.displayHealthGained && HeartyMealsClient.naturalHealthRegeneration) {
@@ -54,7 +53,7 @@ public class RenderFoodHealingEvent {
 				if (health < maxHealth) {
 					int toHeal = getHealAmount(client, player, client.level);
 					if (toHeal > 0) {
-						color = ARGB.colorFromFloat((Mth.sin(Tick.renderTicks / 4F) + 1) / 3F, 1, 1, 1);
+						int color = ARGB.colorFromFloat((Mth.sin(Tick.renderTicks / 4F) + 1) / 3F, 1, 1, 1);
 						for (int i = health; i < maxHealth; i++) {
 							int index = i / 2;
 							int currentHealth = i - health;
@@ -68,11 +67,12 @@ public class RenderFoodHealingEvent {
 									currentlyHalf = true;
 								}
 								graphics.blitSprite(
-										RenderPipelines.GUI_TEXTURED, currentlyHalf ? fullTexture : halfTexture,
+										GuiPipeline.TEXTURED, currentlyHalf ? fullTexture : halfTexture,
 										9, 9,
 										currentlyHalf ? 5 : 0, 0,
 										xPoses[index] + xOffset, yPoses[index],
-										5, 9);
+										5, 9,
+										color);
 							}
 						}
 					}
@@ -81,7 +81,6 @@ public class RenderFoodHealingEvent {
 			fullTexture = halfTexture = null;
 			heartType = null;
 			xPoses = yPoses = null;
-			color = -1;
 		}
 	}
 

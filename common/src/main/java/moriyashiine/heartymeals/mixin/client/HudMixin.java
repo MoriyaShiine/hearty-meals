@@ -4,16 +4,15 @@ import com.google.common.collect.Ordering;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import moriyashiine.heartymeals.api.event.DisableHudRepositioningEvent;
 import moriyashiine.heartymeals.client.HeartyMealsClient;
 import moriyashiine.heartymeals.client.event.RenderFoodHealingEvent;
 import moriyashiine.heartymeals.common.HeartyMeals;
 import moriyashiine.heartymeals.common.HeartyMealsConfig;
 import moriyashiine.heartymeals.common.init.HeartyMealsMobEffects;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -56,7 +55,7 @@ public abstract class HudMixin {
 	protected abstract Player getCameraPlayer();
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void heartymeals$disableHudRepositioning(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void heartymeals$disableHudRepositioning(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		disableHudRepositioning = DisableHudRepositioningEvent.EVENT.invoker().shouldDisableRepositioning(getCameraPlayer());
 	}
 
@@ -108,11 +107,11 @@ public abstract class HudMixin {
 	}
 
 	@Inject(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectInstance;showIcon()Z"))
-	private void heartymeals$cozyBackground(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci, @Local(name = "effect") Holder<?> effect) {
+	private void heartymeals$cozyBackground(GuiGraphicsExtractor graphics, CallbackInfo ci, @Local(name = "effect") Holder<?> effect) {
 		isCozy = effect == HeartyMealsMobEffects.COZY;
 	}
 
-	@ModifyArg(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+	@ModifyArg(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
 	private Identifier heartymeals$cozyBackground(Identifier location) {
 		if (isCozy) {
 			return COZY_BACKGROUND_AMBIENT;
@@ -151,7 +150,7 @@ public abstract class HudMixin {
 		return xo;
 	}
 
-	@ModifyArg(method = "extractArmor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
+	@ModifyArg(method = "extractArmor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
 	private static Identifier heartymeals$mirrorArmorBar(Identifier location) {
 		if (HeartyMealsConfig.mirrorArmorBar) {
 			return ARMOR_HALF_MIRRORED;
@@ -159,9 +158,9 @@ public abstract class HudMixin {
 		return location;
 	}
 
-	@WrapOperation(method = "extractArmor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-	private static void heartymeals$moveArmorBar(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height, Operation<Void> original) {
-		original.call(instance, renderPipeline, location, adjustArmorX(x), adjustArmorY(y), width, height);
+	@WrapOperation(method = "extractArmor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+	private static void heartymeals$moveArmorBar(GuiGraphicsExtractor instance, GuiPipeline guiPipeline, Identifier location, int x, int y, int width, int height, Operation<Void> original) {
+		original.call(instance, guiPipeline, location, adjustArmorX(x), adjustArmorY(y), width, height);
 	}
 
 	@Unique

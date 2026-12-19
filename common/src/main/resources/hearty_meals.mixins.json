@@ -12,7 +12,6 @@
 	"FoodsMixin",
 	"HungerMobEffectMixin",
 	"ItemPropertiesMixin",
-	"MinecraftServerMixin",
 	"MobEffectUtilMixin",
 	"PlayerMixin",
 	"SaturationMobEffectMixin",
@@ -20,7 +19,6 @@
   ],
   "client": [
 	"client.EffectsInInventoryMixin",
-	"client.GuiGraphicsExtractorMixin",
 	"client.HudMixin",
 	"client.LocalPlayerMixin",
 	"integration.farmersdelight.client.NourishmentOverlayMixin"
